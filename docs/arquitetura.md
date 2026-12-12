@@ -4,14 +4,14 @@
 
 Monólito Laravel com views Blade e JavaScript compilado pelo laravel-mix. Há uma API JWT usada pelo app mobile, com escopo menor que o da web. Não há filas, cache de aplicação nem jobs agendados: a janela de Ocorrências é completada quando o usuário abre uma tela.
 
-PHP 7.4 (FPM) · Laravel 6.20 · MySQL 5.7 · nginx 1.29 · Blade + jQuery + SweetAlert · laravel-mix 5 / Node 14 · tymon/jwt-auth · PHPUnit + SQLite `:memory:` · Docker Compose (web, app, db)
+PHP 7.4 (FPM) · Laravel 6.20 · MySQL 8.4 · nginx 1.29 · Blade + jQuery + SweetAlert · laravel-mix 5 / Node 14 · tymon/jwt-auth · PHPUnit + SQLite `:memory:` · Docker Compose (web, app) + MySQL compartilhado (repo infra-vps)
 
 ```mermaid
 flowchart LR
   B["Navegador<br/>Blade + public/js/app.js"] -->|"HTTP, sessão + CSRF"| N["nginx<br/>container web :8000"]
   MB["App mobile"] -->|"HTTP /api, JWT"| N
   N -->|"FastCGI :9000"| P["PHP-FPM 7.4<br/>container app<br/>Laravel 6"]
-  P -->|"PDO"| DB[("MySQL 5.7<br/>container db")]
+  P -->|"PDO"| DB[("MySQL 8.4<br/>container mysql<br/>compartilhado")]
   P -.->|"storage/logs<br/>storage/debugbar"| FS[("disco")]
   DDL["database/ddl/*.sql<br/>aplicados à mão"] -.->|"schema"| DB
 ```

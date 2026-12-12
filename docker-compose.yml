@@ -1,3 +1,7 @@
+# Dev. O banco é o MySQL 8 compartilhado (repo infra-vps, pasta database), o mesmo modelo do servidor:
+#   docker network create database  (uma vez)
+#   cd ../infra-vps/database && docker compose up -d
+# O app entra na rede externa "database" e conecta em DB_HOST=mysql.
 services:
   app:
     build:
@@ -14,6 +18,7 @@ services:
       - ./:/var/www
     networks:
       - jefin_network
+      - database
 
   web:
     image: nginx:alpine
@@ -27,24 +32,9 @@ services:
     networks:
       - jefin_network
 
-  db:
-    image: mysql:5.7
-    platform: linux/amd64
-    container_name: jefin_finances_db
-    command: --max_allowed_packet=512M
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: '${DB_DATABASE}'
-      MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
-      MYSQL_ALLOW_EMPTY_PASSWORD: 0
-    volumes:
-      - ./docker/mysql-data:/var/lib/mysql
-      - ./docker/mysql-init:/docker-entrypoint-initdb.d
-    ports:
-      - "127.0.0.1:3306:3306"
-    networks:
-      - jefin_network
-
 networks:
   jefin_network:
     driver: bridge
+  database:
+    external: true
+    name: database
